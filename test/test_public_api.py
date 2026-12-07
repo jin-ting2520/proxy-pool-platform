@@ -127,6 +127,15 @@ class ProxyQueryTest(PublicApiTestBase):
         data = self.get("/get/?type=http&region=香港&anonymous=2").get_json()
         self.assertEqual(data["proxy"], "1.2.3.4:8080")
 
+    def test_txt_endpoints_are_plain_text(self):
+        for path in ("/gettxt/", "/alltxt/"):
+            with self.subTest(path=path):
+                response = self.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("text/plain", response.headers.get("Content-Type", ""))
+        alltxt = self.get("/alltxt/").get_data(as_text=True)
+        self.assertTrue(alltxt.endswith("\n"))
+
     def test_all_and_alltxt(self):
         proxies = self.get("/all/").get_json()
         self.assertEqual(len(proxies), 2)

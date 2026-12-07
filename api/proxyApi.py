@@ -288,7 +288,9 @@ def gettxt():
         return disabled
     proxy_type, region, anonymous = _proxy_filters()
     proxy = proxy_handler.get(proxy_type, region, anonymous)
-    return proxy._proxy if proxy else {"code": 0, "src": "no proxy"}
+    if proxy:
+        return Response(str(proxy._proxy), content_type="text/plain; charset=utf-8")
+    return {"code": 0, "src": "no proxy"}
 
 
 @app.route('/pop/')
@@ -308,7 +310,9 @@ def poptxt():
         return disabled
     proxy_type, region, anonymous = _proxy_filters()
     proxy = proxy_handler.pop(proxy_type, region, anonymous)
-    return proxy._proxy if proxy else {"code": 0, "src": "no proxy"}
+    if proxy:
+        return Response(str(proxy._proxy), content_type="text/plain; charset=utf-8")
+    return {"code": 0, "src": "no proxy"}
 
 
 @app.route('/refresh/')
@@ -337,7 +341,9 @@ def getAllTxt():
         return disabled
     proxy_type, region, anonymous = _proxy_filters()
     proxies = proxy_handler.getAll(proxy_type, region, anonymous)
-    return '\n'.join([str(_.proxy) for _ in proxies])
+    lines = [str(_.proxy) for _ in proxies]
+    payload = "\n".join(lines) + ("\n" if lines else "")
+    return Response(payload, content_type="text/plain; charset=utf-8")
 
 
 def _public_write_allowed():
